@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>For My Madam Ji ❤️</title>
 
 <style>
@@ -11,6 +12,10 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
 }
 
 body {
@@ -26,28 +31,36 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     text-align: center;
-    padding: 25px 15px 45px;
+    padding: 45px 15px 40px;
 }
 
 h1 {
     color: #ff83bd;
     font-size: clamp(27px, 5vw, 43px);
-    text-shadow: 0 0 20px #ff1688;
+    text-shadow: 0 0 15px #ff1688;
     margin-bottom: 12px;
 }
 
 .subtitle {
     color: #d6c4e8;
     font-size: 15px;
-    margin-bottom: 20px;
+    margin-bottom: 25px;
 }
 
-canvas {
-    width: min(90vw, 500px);
-    height: min(65vh, 480px);
+.photo-container {
+    width: min(90vw, 420px);
+    margin: 5px auto;
+}
+
+.main-photo {
     display: block;
+    width: 100%;
+    height: auto;
+    max-height: 480px;
+    object-fit: contain;
+    border-radius: 20px;
+    box-shadow: 0 0 25px #ff168866;
 }
 
 button {
@@ -59,9 +72,9 @@ button {
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    margin-top: 20px;
-    box-shadow: 0 0 25px #ff268b80;
-    transition: 0.3s;
+    margin-top: 25px;
+    box-shadow: 0 0 20px #ff268b80;
+    transition: transform 0.25s ease;
 }
 
 button:hover {
@@ -75,20 +88,21 @@ button:hover {
     border: 1px solid #ff75b54d;
     border-radius: 20px;
     background: rgba(255,255,255,0.045);
-    box-shadow: 0 0 30px #ff168822;
+    box-shadow: 0 0 25px #ff168822;
     line-height: 1.9;
     color: #f9dbea;
     font-size: 16px;
+
     opacity: 0;
-    transform: translateY(25px);
-    transition: all 1.5s ease;
-    pointer-events: none;
+    visibility: hidden;
+    transform: translateY(15px);
+    transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s;
 }
 
 .message.show {
     opacity: 1;
+    visibility: visible;
     transform: translateY(0);
-    pointer-events: auto;
 }
 
 .message h2 {
@@ -106,7 +120,7 @@ button:hover {
     color: #ff80bb;
     font-size: 21px;
     font-weight: bold;
-    text-shadow: 0 0 15px #ff1688;
+    text-shadow: 0 0 12px #ff1688;
 }
 
 .signature {
@@ -117,11 +131,11 @@ button:hover {
 
 .heart {
     position: fixed;
-    bottom: -30px;
+    bottom: -35px;
     color: #ff4d9b;
     pointer-events: none;
-    animation: floatUp 6s linear forwards;
     z-index: 10;
+    animation: floatUp 6s linear forwards;
     will-change: transform, opacity;
 }
 
@@ -130,6 +144,7 @@ button:hover {
         transform: translateY(0) rotate(0);
         opacity: 1;
     }
+
     100% {
         transform: translateY(-110vh) rotate(360deg);
         opacity: 0;
@@ -143,9 +158,32 @@ button:hover {
 }
 
 @media(max-width:600px) {
+    .container {
+        padding-top: 30px;
+    }
+
     .message {
         font-size: 14px;
         padding: 22px 17px;
+    }
+
+    .message h2 {
+        font-size: 23px;
+    }
+
+    .final {
+        font-size: 18px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }
 </style>
@@ -161,7 +199,14 @@ button:hover {
         Someone has created something special just for you...
     </p>
 
-    <canvas id="canvas"></canvas>
+    <div class="photo-container">
+        <img
+            src="girl.jpg"
+            alt="My Madam Ji ❤️"
+            class="main-photo"
+            fetchpriority="high"
+        >
+    </div>
 
     <button id="startBtn" onclick="startSurprise()">
         Open Your Surprise ❤️
@@ -266,198 +311,21 @@ button:hover {
 </div>
 
 <script>
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-const photo = new Image();
-photo.src = "girl.jpg";
-
-let W = 0;
-let H = 0;
-let particles = [];
 
 let started = false;
-let animationStarted = false;
-let animationFinished = false;
-let startTime = 0;
-let heartTimer = null;
-let animationFrame = null;
 
-function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
+function createHeart() {
 
-    W = rect.width;
-    H = rect.height;
-
-    // Limit resolution to reduce GPU workload.
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-
-    if (animationFinished && photo.complete && photo.naturalWidth) {
-        drawSharpPhoto();
-    } else if (started && !animationFinished && photo.complete && photo.naturalWidth) {
-        createParticles();
-    }
-}
-
-window.addEventListener("resize", resizeCanvas);
-
-function getImageDimensions() {
-    const maxW = Math.min(W * 0.88, 440);
-    const maxH = H * 0.9;
-
-    const scale = Math.min(
-        maxW / photo.naturalWidth,
-        maxH / photo.naturalHeight
-    );
-
-    return {
-        width: photo.naturalWidth * scale,
-        height: photo.naturalHeight * scale
-    };
-}
-
-function drawSharpPhoto() {
-    ctx.clearRect(0, 0, W, H);
-
-    const dimensions = getImageDimensions();
-
-    const x = (W - dimensions.width) / 2;
-    const y = (H - dimensions.height) / 2;
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-
-    // Draw the original image, not a particle approximation.
-    ctx.drawImage(
-        photo,
-        x,
-        y,
-        dimensions.width,
-        dimensions.height
-    );
-}
-
-function createParticles() {
-    particles = [];
-
-    // Use a small offscreen image only for particle sampling.
-    const off = document.createElement("canvas");
-    const octx = off.getContext("2d", { willReadFrequently: true });
-
-    const dimensions = getImageDimensions();
-
-    const sampleScale = Math.min(1, 320 / dimensions.width);
-
-    off.width = Math.max(1, Math.round(dimensions.width * sampleScale));
-    off.height = Math.max(1, Math.round(dimensions.height * sampleScale));
-
-    octx.drawImage(photo, 0, 0, off.width, off.height);
-
-    const pixels = octx.getImageData(
-        0, 0, off.width, off.height
-    ).data;
-
-    const offsetX = (W - dimensions.width) / 2;
-    const offsetY = (H - dimensions.height) / 2;
-
-    // Fewer particles = smoother animation.
-    const step = 5;
-
-    for (let y = 0; y < off.height; y += step) {
-        for (let x = 0; x < off.width; x += step) {
-
-            const i = (y * off.width + x) * 4;
-
-            const r = pixels[i];
-            const g = pixels[i + 1];
-            const b = pixels[i + 2];
-            const alpha = pixels[i + 3];
-
-            if (alpha < 100) continue;
-
-            particles.push({
-                x: Math.random() * W,
-                y: Math.random() * H,
-
-                tx: offsetX + x / sampleScale,
-                ty: offsetY + y / sampleScale,
-
-                r, g, b,
-
-                size: 1.5,
-                delay: Math.random() * 0.8
-            });
-        }
-    }
-}
-
-function animate(time) {
-    if (!animationStarted || animationFinished) return;
-
-    ctx.clearRect(0, 0, W, H);
-
-    const elapsed = (time - startTime) / 1000;
-
-    // Stop the particle effect and show the original sharp photo.
-    if (elapsed >= 4.5) {
-        animationFinished = true;
-        animationStarted = false;
-
-        drawSharpPhoto();
-
-        document.getElementById("message").classList.add("show");
-
-        document.getElementById("subtitle").innerText =
-            "A little piece of my heart, made just for you ❤️";
-
+    // Maximum 6 hearts at a time.
+    if (document.querySelectorAll(".heart").length >= 6) {
         return;
     }
 
-    for (const p of particles) {
-        const progress = Math.max(
-            0,
-            Math.min(1, (elapsed - p.delay) / 3)
-        );
-
-        const ease = 1 - Math.pow(1 - progress, 3);
-        const speed = 0.035 + ease * 0.15;
-
-        p.x += (p.tx - p.x) * speed;
-        p.y += (p.ty - p.y) * speed;
-
-        ctx.beginPath();
-
-        ctx.arc(
-            p.x,
-            p.y,
-            p.size,
-            0,
-            Math.PI * 2
-        );
-
-        // No per-particle shadow: much better performance.
-        ctx.fillStyle = `rgb(${p.r},${p.g},${p.b})`;
-        ctx.fill();
-    }
-
-    animationFrame = requestAnimationFrame(animate);
-}
-
-function createHeart() {
-    // Prevent too many hearts from accumulating.
-    if (document.querySelectorAll(".heart").length >= 12) return;
-
     const heart = document.createElement("div");
+
     heart.className = "heart";
 
-    const hearts = ["❤️", "💕", "💗", "💖", "💘"];
+    const hearts = ["❤️", "💕", "💗", "💖"];
 
     heart.textContent =
         hearts[Math.floor(Math.random() * hearts.length)];
@@ -465,49 +333,51 @@ function createHeart() {
     heart.style.left = Math.random() * 100 + "vw";
 
     heart.style.fontSize =
-        (15 + Math.random() * 22) + "px";
+        (15 + Math.random() * 18) + "px";
 
     document.body.appendChild(heart);
 
-    setTimeout(() => heart.remove(), 6000);
+    setTimeout(() => {
+        heart.remove();
+    }, 6000);
 }
 
 function startSurprise() {
-    if (started) return;
 
-    if (!photo.complete || !photo.naturalWidth) {
-        alert("Please put girl.jpg in the same folder as index.html!");
-        return;
-    }
+    if (started) return;
 
     started = true;
 
     document.getElementById("startBtn").style.display = "none";
 
     document.getElementById("subtitle").innerText =
-        "Every little particle carries a little love... ❤️";
+        "A little piece of my heart, made just for you ❤️";
 
-    createParticles();
+    const message = document.getElementById("message");
 
-    animationStarted = true;
-    startTime = performance.now();
+    message.classList.add("show");
 
-    animationFrame = requestAnimationFrame(animate);
+    // Start light floating heart animation.
+    createHeart();
 
-    heartTimer = setInterval(createHeart, 800);
+    const heartTimer = setInterval(createHeart, 1200);
+
+    // Stop creating hearts if the tab is hidden.
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            clearInterval(heartTimer);
+        }
+    });
+
+    // Bring the message into view.
+    setTimeout(() => {
+        message.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }, 300);
 }
 
-// Load image and prepare canvas.
-photo.onload = () => {
-    resizeCanvas();
-};
-
-photo.onerror = () => {
-    document.getElementById("subtitle").innerText =
-        "Please check that girl.jpg is in the same folder as index.html.";
-};
-
-resizeCanvas();
 </script>
 
 </body>
