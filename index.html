@@ -1,10 +1,9 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>For My Madam Ji ❤️</title>
 
 <style>
@@ -30,7 +29,6 @@ body {
     justify-content: center;
     text-align: center;
     padding: 25px 15px 45px;
-    position: relative;
 }
 
 h1 {
@@ -67,8 +65,7 @@ button {
 }
 
 button:hover {
-    transform: scale(1.07);
-    box-shadow: 0 0 35px #ff268b;
+    transform: scale(1.05);
 }
 
 .message {
@@ -77,20 +74,21 @@ button:hover {
     padding: 28px 23px;
     border: 1px solid #ff75b54d;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.045);
+    background: rgba(255,255,255,0.045);
     box-shadow: 0 0 30px #ff168822;
     line-height: 1.9;
     color: #f9dbea;
     font-size: 16px;
     opacity: 0;
     transform: translateY(25px);
-    transition: all 2s ease;
+    transition: all 1.5s ease;
     pointer-events: none;
 }
 
 .message.show {
     opacity: 1;
     transform: translateY(0);
+    pointer-events: auto;
 }
 
 .message h2 {
@@ -124,6 +122,7 @@ button:hover {
     pointer-events: none;
     animation: floatUp 6s linear forwards;
     z-index: 10;
+    will-change: transform, opacity;
 }
 
 @keyframes floatUp {
@@ -143,7 +142,7 @@ button:hover {
     font-size: 12px;
 }
 
-@media(max-width: 600px) {
+@media(max-width:600px) {
     .message {
         font-size: 14px;
         padding: 22px 17px;
@@ -267,7 +266,6 @@ button:hover {
 </div>
 
 <script>
-
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
@@ -276,55 +274,89 @@ photo.src = "girl.jpg";
 
 let W = 0;
 let H = 0;
-
 let particles = [];
+
 let started = false;
 let animationStarted = false;
+let animationFinished = false;
 let startTime = 0;
 let heartTimer = null;
+let animationFrame = null;
 
 function resizeCanvas() {
-
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     W = rect.width;
     H = rect.height;
 
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
+    // Limit resolution to reduce GPU workload.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
-    if (started && photo.complete && photo.naturalWidth) {
+    if (animationFinished && photo.complete && photo.naturalWidth) {
+        drawSharpPhoto();
+    } else if (started && !animationFinished && photo.complete && photo.naturalWidth) {
         createParticles();
     }
 }
 
 window.addEventListener("resize", resizeCanvas);
 
-resizeCanvas();
-
-function createParticles() {
-
-    particles = [];
-
-    const off = document.createElement("canvas");
-    const octx = off.getContext("2d");
-
-    const maxW = Math.min(W * 0.82, 420);
-    const maxH = H * 0.88;
+function getImageDimensions() {
+    const maxW = Math.min(W * 0.88, 440);
+    const maxH = H * 0.9;
 
     const scale = Math.min(
         maxW / photo.naturalWidth,
         maxH / photo.naturalHeight
     );
 
-    const imgW = photo.naturalWidth * scale;
-    const imgH = photo.naturalHeight * scale;
+    return {
+        width: photo.naturalWidth * scale,
+        height: photo.naturalHeight * scale
+    };
+}
 
-    off.width = Math.max(1, Math.round(imgW));
-    off.height = Math.max(1, Math.round(imgH));
+function drawSharpPhoto() {
+    ctx.clearRect(0, 0, W, H);
+
+    const dimensions = getImageDimensions();
+
+    const x = (W - dimensions.width) / 2;
+    const y = (H - dimensions.height) / 2;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    // Draw the original image, not a particle approximation.
+    ctx.drawImage(
+        photo,
+        x,
+        y,
+        dimensions.width,
+        dimensions.height
+    );
+}
+
+function createParticles() {
+    particles = [];
+
+    // Use a small offscreen image only for particle sampling.
+    const off = document.createElement("canvas");
+    const octx = off.getContext("2d", { willReadFrequently: true });
+
+    const dimensions = getImageDimensions();
+
+    const sampleScale = Math.min(1, 320 / dimensions.width);
+
+    off.width = Math.max(1, Math.round(dimensions.width * sampleScale));
+    off.height = Math.max(1, Math.round(dimensions.height * sampleScale));
 
     octx.drawImage(photo, 0, 0, off.width, off.height);
 
@@ -332,13 +364,13 @@ function createParticles() {
         0, 0, off.width, off.height
     ).data;
 
-    const offsetX = (W - imgW) / 2;
-    const offsetY = (H - imgH) / 2;
+    const offsetX = (W - dimensions.width) / 2;
+    const offsetY = (H - dimensions.height) / 2;
 
-    const step = Math.max(2, Math.floor(W / 170));
+    // Fewer particles = smoother animation.
+    const step = 5;
 
     for (let y = 0; y < off.height; y += step) {
-
         for (let x = 0; x < off.width; x += step) {
 
             const i = (y * off.width + x) * 4;
@@ -349,52 +381,56 @@ function createParticles() {
             const alpha = pixels[i + 3];
 
             if (alpha < 100) continue;
-            if (r + g + b < 45) continue;
 
             particles.push({
-
                 x: Math.random() * W,
                 y: Math.random() * H,
 
-                tx: offsetX + x,
-                ty: offsetY + y,
+                tx: offsetX + x / sampleScale,
+                ty: offsetY + y / sampleScale,
 
-                r: r,
-                g: g,
-                b: b,
+                r, g, b,
 
-                size: Math.random() * 1.5 + 0.7,
-                delay: Math.random() * 1.5
-
+                size: 1.5,
+                delay: Math.random() * 0.8
             });
         }
     }
 }
 
 function animate(time) {
-
-    if (!animationStarted) return;
+    if (!animationStarted || animationFinished) return;
 
     ctx.clearRect(0, 0, W, H);
 
     const elapsed = (time - startTime) / 1000;
 
-    particles.forEach(p => {
+    // Stop the particle effect and show the original sharp photo.
+    if (elapsed >= 4.5) {
+        animationFinished = true;
+        animationStarted = false;
 
+        drawSharpPhoto();
+
+        document.getElementById("message").classList.add("show");
+
+        document.getElementById("subtitle").innerText =
+            "A little piece of my heart, made just for you ❤️";
+
+        return;
+    }
+
+    for (const p of particles) {
         const progress = Math.max(
             0,
-            Math.min(1, (elapsed - p.delay) / 3.5)
+            Math.min(1, (elapsed - p.delay) / 3)
         );
 
         const ease = 1 - Math.pow(1 - progress, 3);
-
-        const speed = 0.035 + ease * 0.12;
+        const speed = 0.035 + ease * 0.15;
 
         p.x += (p.tx - p.x) * speed;
         p.y += (p.ty - p.y) * speed;
-
-        const glow =
-            0.75 + Math.sin(time / 400 + p.x) * 0.2;
 
         ctx.beginPath();
 
@@ -406,40 +442,24 @@ function animate(time) {
             Math.PI * 2
         );
 
-        ctx.fillStyle =
-            `rgba(${p.r},${p.g},${p.b},${glow})`;
-
-        ctx.shadowBlur = 9;
-        ctx.shadowColor = "#ff65bc";
-
+        // No per-particle shadow: much better performance.
+        ctx.fillStyle = `rgb(${p.r},${p.g},${p.b})`;
         ctx.fill();
-
-    });
-
-    ctx.shadowBlur = 0;
-
-    if (elapsed > 5) {
-
-        document.getElementById("message")
-            .classList.add("show");
-
-        document.getElementById("subtitle").innerText =
-            "A little piece of my heart, made just for you ❤️";
-
     }
 
-    requestAnimationFrame(animate);
+    animationFrame = requestAnimationFrame(animate);
 }
 
 function createHeart() {
+    // Prevent too many hearts from accumulating.
+    if (document.querySelectorAll(".heart").length >= 12) return;
 
     const heart = document.createElement("div");
-
     heart.className = "heart";
 
     const hearts = ["❤️", "💕", "💗", "💖", "💘"];
 
-    heart.innerHTML =
+    heart.textContent =
         hearts[Math.floor(Math.random() * hearts.length)];
 
     heart.style.left = Math.random() * 100 + "vw";
@@ -449,21 +469,14 @@ function createHeart() {
 
     document.body.appendChild(heart);
 
-    setTimeout(() => {
-        heart.remove();
-    }, 6000);
+    setTimeout(() => heart.remove(), 6000);
 }
 
 function startSurprise() {
-
     if (started) return;
 
     if (!photo.complete || !photo.naturalWidth) {
-
-        alert(
-            "Please put girl.jpg in the same folder as index.html!"
-        );
-
+        alert("Please put girl.jpg in the same folder as index.html!");
         return;
     }
 
@@ -477,16 +490,26 @@ function startSurprise() {
     createParticles();
 
     animationStarted = true;
-
     startTime = performance.now();
 
-    requestAnimationFrame(animate);
+    animationFrame = requestAnimationFrame(animate);
 
-    heartTimer = setInterval(createHeart, 450);
-
+    heartTimer = setInterval(createHeart, 800);
 }
 
+// Load image and prepare canvas.
+photo.onload = () => {
+    resizeCanvas();
+};
+
+photo.onerror = () => {
+    document.getElementById("subtitle").innerText =
+        "Please check that girl.jpg is in the same folder as index.html.";
+};
+
+resizeCanvas();
 </script>
 
 </body>
 </html>
+```
