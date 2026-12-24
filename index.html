@@ -12,12 +12,16 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
     padding: 0;
     background: #070410;
     color: white;
-    font-family: Arial, sans-serif;
+    font-family: 'Segoe UI', Arial, sans-serif;
     overflow-x: hidden;
 }
 
@@ -32,6 +36,7 @@ h1 {
     color: #ff83bd;
     font-size: clamp(27px, 5vw, 40px);
     margin-bottom: 12px;
+    text-shadow: 0 0 12px #ff1688;
 }
 
 .subtitle {
@@ -41,9 +46,10 @@ h1 {
 }
 
 .photo-container {
-    width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
+    width: min(90vw, 400px);
+    margin: 15px auto;
+    position: relative;
+    animation: photoAppear 1.2s ease-out;
 }
 
 .main-photo {
@@ -52,11 +58,35 @@ h1 {
     height: auto;
     max-height: 480px;
     object-fit: contain;
-    border-radius: 14px;
+    border-radius: 18px;
+    box-shadow: 0 0 18px rgba(255, 60, 150, 0.4);
+    animation: gentleFloat 5s ease-in-out infinite;
+}
+
+@keyframes photoAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes gentleFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
 }
 
 button {
-    background: #e92b83;
+    background: linear-gradient(45deg, #ff287d, #9c27ff);
     color: white;
     border: none;
     padding: 15px 28px;
@@ -65,6 +95,11 @@ button {
     font-weight: bold;
     cursor: pointer;
     margin-top: 25px;
+    box-shadow: 0 0 18px #ff268b80;
+}
+
+button:active {
+    transform: scale(0.97);
 }
 
 .message {
@@ -114,6 +149,32 @@ button {
     display: none !important;
 }
 
+/* Floating hearts around the photo */
+
+.heart {
+    position: absolute;
+    bottom: 0;
+    pointer-events: none;
+    animation: heartRise 3s ease-out forwards;
+    z-index: 5;
+}
+
+@keyframes heartRise {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.7);
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-190px) scale(1.2);
+    }
+}
+
 @media(max-width: 600px) {
     .message {
         font-size: 14px;
@@ -122,6 +183,21 @@ button {
 
     .message h2 {
         font-size: 22px;
+    }
+
+    .final {
+        font-size: 18px;
+    }
+}
+
+/* Respect devices requesting less motion */
+
+@media(prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        scroll-behavior: auto !important;
     }
 }
 </style>
@@ -137,13 +213,15 @@ button {
         Someone has created something special just for you...
     </p>
 
-    <div class="photo-container">
+    <div class="photo-container" id="photoContainer">
+
         <img
             src="girl.jpg"
             alt="My Madam Ji ❤️"
             class="main-photo"
             fetchpriority="high"
         >
+
     </div>
 
     <button id="startBtn" onclick="startSurprise()">
@@ -235,7 +313,9 @@ button {
         <div class="signature">
             With all my love,<br>
             Your Rachit Patel ❤️
+
             <br><br>
+
             Made with love, countless thoughts,
             and one very lucky heart.
         </div>
@@ -249,19 +329,57 @@ button {
 </div>
 
 <script>
+
+let started = false;
+
+function createHeart() {
+
+    const container = document.getElementById("photoContainer");
+
+    if (container.querySelectorAll(".heart").length >= 6) {
+        return;
+    }
+
+    const heart = document.createElement("span");
+
+    heart.className = "heart";
+
+    const hearts = ["❤️", "💕", "💗", "💖"];
+
+    heart.textContent =
+        hearts[Math.floor(Math.random() * hearts.length)];
+
+    heart.style.left = (10 + Math.random() * 80) + "%";
+    heart.style.fontSize = (17 + Math.random() * 12) + "px";
+
+    container.appendChild(heart);
+
+    setTimeout(() => {
+        heart.remove();
+    }, 3000);
+}
+
 function startSurprise() {
+
+    if (started) return;
+
+    started = true;
 
     document.getElementById("startBtn").hidden = true;
 
     document.getElementById("subtitle").textContent =
         "A little piece of my heart, made just for you ❤️";
 
-    const message = document.getElementById("message");
+    document.getElementById("message").hidden = false;
 
-    message.hidden = false;
+    // Show a few hearts, without running a continuous timer.
+    for (let i = 0; i < 5; i++) {
+        setTimeout(createHeart, i * 350);
+    }
 
-    message.scrollIntoView();
+    document.getElementById("message").scrollIntoView();
 }
+
 </script>
 
 </body>
