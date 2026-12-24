@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>For My Madam Ji ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #070410;
+    color: white;
+    font-family: 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 25px 15px 45px;
+    position: relative;
+}
+
+h1 {
+    color: #ff83bd;
+    font-size: clamp(27px, 5vw, 43px);
+    text-shadow: 0 0 20px #ff1688;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #d6c4e8;
+    font-size: 15px;
+    margin-bottom: 20px;
+}
+
+canvas {
+    width: min(90vw, 500px);
+    height: min(65vh, 480px);
+    display: block;
+}
+
+button {
+    background: linear-gradient(45deg, #ff287d, #9c27ff);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 40px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+    box-shadow: 0 0 25px #ff268b80;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 35px #ff268b;
+}
+
+.message {
+    width: min(92%, 650px);
+    margin-top: 35px;
+    padding: 28px 23px;
+    border: 1px solid #ff75b54d;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: 0 0 30px #ff168822;
+    line-height: 1.9;
+    color: #f9dbea;
+    font-size: 16px;
+    opacity: 0;
+    transform: translateY(25px);
+    transition: all 2s ease;
+    pointer-events: none;
+}
+
+.message.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.message h2 {
+    color: #ff83bd;
+    margin-bottom: 20px;
+    font-size: 27px;
+}
+
+.message strong {
+    color: #ff9bc9;
+}
+
+.final {
+    margin-top: 25px;
+    color: #ff80bb;
+    font-size: 21px;
+    font-weight: bold;
+    text-shadow: 0 0 15px #ff1688;
+}
+
+.signature {
+    margin-top: 22px;
+    color: #ffc1dd;
+    font-style: italic;
+}
+
+.heart {
+    position: fixed;
+    bottom: -30px;
+    color: #ff4d9b;
+    pointer-events: none;
+    animation: floatUp 6s linear forwards;
+    z-index: 10;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) rotate(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+.footer {
+    margin-top: 35px;
+    color: #806b8b;
+    font-size: 12px;
+}
+
+@media(max-width: 600px) {
+    .message {
+        font-size: 14px;
+        padding: 22px 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>For My Madam Ji ❤️</h1>
+
+    <p class="subtitle" id="subtitle">
+        Someone has created something special just for you...
+    </p>
+
+    <canvas id="canvas"></canvas>
+
+    <button id="startBtn" onclick="startSurprise()">
+        Open Your Surprise ❤️
+    </button>
+
+    <div class="message" id="message">
+
+        <h2>My Dearest Anshika ❤️</h2>
+
+        Hey Madam Ji... 🥹❤️
+
+        <br><br>
+
+        I don't know whether I have ever been able to express
+        properly how much you mean to me.
+
+        Sometimes I look at you and wonder how one person
+        can become such an important part of someone's life.
+
+        Your smile, your little talks, your cute tantrums,
+        your way of being yourself... everything about you
+        has a special place in my heart.
+
+        <br><br>
+
+        You know what?
+
+        I don't need a perfect world, a perfect day,
+        or a perfect life.
+
+        <strong>I just want those little moments with you.</strong>
+
+        <br><br>
+
+        I want to be the person who makes you smile when
+        you're sad, the person with whom you can share
+        your happiest and hardest moments, and someone
+        who never makes you feel alone.
+
+        <br><br>
+
+        I may not always be the best at expressing my feelings,
+        and sometimes my words might fall short, but one thing
+        I want you to know is that you are genuinely special to me.
+
+        <br><br>
+
+        If I could write a million lines of code,
+        I would still fail to describe how beautiful
+        you make my world.
+
+        <br><br>
+
+        <strong>
+        Anshika, you are my favourite notification,
+        my sweetest distraction, my biggest smile,
+        and my favourite person. ❤️
+        </strong>
+
+        <br><br>
+
+        So Madam Ji, here's one little promise
+        from your Rachit:
+
+        <br><br>
+
+        I'll keep choosing you, appreciating you,
+        making you smile, and finding new ways
+        to remind you how precious you are to me.
+
+        <br><br>
+
+        No algorithm can calculate my love for you,
+        no programming language can express it,
+        and no screen can contain it.
+
+        <div class="final">
+            You + Me = My Favourite Forever ♾️❤️
+        </div>
+
+        <br>
+
+        <strong>
+            Madam Ji, will you keep being my favourite person,
+            today, tomorrow, and every tomorrow after that?
+        </strong>
+
+        <div class="signature">
+            With all my love,<br>
+            Your Rachit Patel ❤️
+            <br><br>
+            Made with love, countless thoughts,
+            and one very lucky heart.
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Crafted with ❤️ by Rachit Patel, just for Anshika
+    </div>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const photo = new Image();
+photo.src = "girl.jpg";
+
+let W = 0;
+let H = 0;
+
+let particles = [];
+let started = false;
+let animationStarted = false;
+let startTime = 0;
+let heartTimer = null;
+
+function resizeCanvas() {
+
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    W = rect.width;
+    H = rect.height;
+
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (started && photo.complete && photo.naturalWidth) {
+        createParticles();
+    }
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+
+function createParticles() {
+
+    particles = [];
+
+    const off = document.createElement("canvas");
+    const octx = off.getContext("2d");
+
+    const maxW = Math.min(W * 0.82, 420);
+    const maxH = H * 0.88;
+
+    const scale = Math.min(
+        maxW / photo.naturalWidth,
+        maxH / photo.naturalHeight
+    );
+
+    const imgW = photo.naturalWidth * scale;
+    const imgH = photo.naturalHeight * scale;
+
+    off.width = Math.max(1, Math.round(imgW));
+    off.height = Math.max(1, Math.round(imgH));
+
+    octx.drawImage(photo, 0, 0, off.width, off.height);
+
+    const pixels = octx.getImageData(
+        0, 0, off.width, off.height
+    ).data;
+
+    const offsetX = (W - imgW) / 2;
+    const offsetY = (H - imgH) / 2;
+
+    const step = Math.max(2, Math.floor(W / 170));
+
+    for (let y = 0; y < off.height; y += step) {
+
+        for (let x = 0; x < off.width; x += step) {
+
+            const i = (y * off.width + x) * 4;
+
+            const r = pixels[i];
+            const g = pixels[i + 1];
+            const b = pixels[i + 2];
+            const alpha = pixels[i + 3];
+
+            if (alpha < 100) continue;
+            if (r + g + b < 45) continue;
+
+            particles.push({
+
+                x: Math.random() * W,
+                y: Math.random() * H,
+
+                tx: offsetX + x,
+                ty: offsetY + y,
+
+                r: r,
+                g: g,
+                b: b,
+
+                size: Math.random() * 1.5 + 0.7,
+                delay: Math.random() * 1.5
+
+            });
+        }
+    }
+}
+
+function animate(time) {
+
+    if (!animationStarted) return;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const elapsed = (time - startTime) / 1000;
+
+    particles.forEach(p => {
+
+        const progress = Math.max(
+            0,
+            Math.min(1, (elapsed - p.delay) / 3.5)
+        );
+
+        const ease = 1 - Math.pow(1 - progress, 3);
+
+        const speed = 0.035 + ease * 0.12;
+
+        p.x += (p.tx - p.x) * speed;
+        p.y += (p.ty - p.y) * speed;
+
+        const glow =
+            0.75 + Math.sin(time / 400 + p.x) * 0.2;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            p.x,
+            p.y,
+            p.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+            `rgba(${p.r},${p.g},${p.b},${glow})`;
+
+        ctx.shadowBlur = 9;
+        ctx.shadowColor = "#ff65bc";
+
+        ctx.fill();
+
+    });
+
+    ctx.shadowBlur = 0;
+
+    if (elapsed > 5) {
+
+        document.getElementById("message")
+            .classList.add("show");
+
+        document.getElementById("subtitle").innerText =
+            "A little piece of my heart, made just for you ❤️";
+
+    }
+
+    requestAnimationFrame(animate);
+}
+
+function createHeart() {
+
+    const heart = document.createElement("div");
+
+    heart.className = "heart";
+
+    const hearts = ["❤️", "💕", "💗", "💖", "💘"];
+
+    heart.innerHTML =
+        hearts[Math.floor(Math.random() * hearts.length)];
+
+    heart.style.left = Math.random() * 100 + "vw";
+
+    heart.style.fontSize =
+        (15 + Math.random() * 22) + "px";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+        heart.remove();
+    }, 6000);
+}
+
+function startSurprise() {
+
+    if (started) return;
+
+    if (!photo.complete || !photo.naturalWidth) {
+
+        alert(
+            "Please put girl.jpg in the same folder as index.html!"
+        );
+
+        return;
+    }
+
+    started = true;
+
+    document.getElementById("startBtn").style.display = "none";
+
+    document.getElementById("subtitle").innerText =
+        "Every little particle carries a little love... ❤️";
+
+    createParticles();
+
+    animationStarted = true;
+
+    startTime = performance.now();
+
+    requestAnimationFrame(animate);
+
+    heartTimer = setInterval(createHeart, 450);
+
+}
+
+</script>
+
+</body>
+</html>
