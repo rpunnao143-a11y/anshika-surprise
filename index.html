@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,36 +9,28 @@
 
 <style>
 * {
-    margin: 0;
-    padding: 0;
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
-}
-
 body {
+    margin: 0;
+    padding: 0;
     background: #070410;
     color: white;
-    font-family: 'Segoe UI', sans-serif;
-    min-height: 100vh;
+    font-family: Arial, sans-serif;
     overflow-x: hidden;
 }
 
 .container {
+    width: 100%;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    padding: 35px 15px;
     text-align: center;
-    padding: 45px 15px 40px;
 }
 
 h1 {
     color: #ff83bd;
-    font-size: clamp(27px, 5vw, 43px);
-    text-shadow: 0 0 15px #ff1688;
+    font-size: clamp(27px, 5vw, 40px);
     margin-bottom: 12px;
 }
 
@@ -49,8 +41,9 @@ h1 {
 }
 
 .photo-container {
-    width: min(90vw, 420px);
-    margin: 5px auto;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
 }
 
 .main-photo {
@@ -59,56 +52,39 @@ h1 {
     height: auto;
     max-height: 480px;
     object-fit: contain;
-    border-radius: 20px;
-    box-shadow: 0 0 25px #ff168866;
+    border-radius: 14px;
 }
 
 button {
-    background: linear-gradient(45deg, #ff287d, #9c27ff);
+    background: #e92b83;
     color: white;
     border: none;
-    padding: 15px 30px;
-    border-radius: 40px;
+    padding: 15px 28px;
+    border-radius: 30px;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 25px;
-    box-shadow: 0 0 20px #ff268b80;
-    transition: transform 0.25s ease;
-}
-
-button:hover {
-    transform: scale(1.05);
 }
 
 .message {
-    width: min(92%, 650px);
-    margin-top: 35px;
-    padding: 28px 23px;
-    border: 1px solid #ff75b54d;
-    border-radius: 20px;
-    background: rgba(255,255,255,0.045);
-    box-shadow: 0 0 25px #ff168822;
+    width: 100%;
+    max-width: 650px;
+    margin: 35px auto 0;
+    padding: 25px 20px;
+    border: 1px solid #9d4774;
+    border-radius: 15px;
+    background: #160d20;
     line-height: 1.9;
     color: #f9dbea;
     font-size: 16px;
-
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(15px);
-    transition: opacity 0.7s ease, transform 0.7s ease, visibility 0.7s;
-}
-
-.message.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
+    text-align: center;
 }
 
 .message h2 {
     color: #ff83bd;
+    font-size: 25px;
     margin-bottom: 20px;
-    font-size: 27px;
 }
 
 .message strong {
@@ -118,9 +94,8 @@ button:hover {
 .final {
     margin-top: 25px;
     color: #ff80bb;
-    font-size: 21px;
+    font-size: 20px;
     font-weight: bold;
-    text-shadow: 0 0 12px #ff1688;
 }
 
 .signature {
@@ -129,61 +104,24 @@ button:hover {
     font-style: italic;
 }
 
-.heart {
-    position: fixed;
-    bottom: -35px;
-    color: #ff4d9b;
-    pointer-events: none;
-    z-index: 10;
-    animation: floatUp 6s linear forwards;
-    will-change: transform, opacity;
-}
-
-@keyframes floatUp {
-    0% {
-        transform: translateY(0) rotate(0);
-        opacity: 1;
-    }
-
-    100% {
-        transform: translateY(-110vh) rotate(360deg);
-        opacity: 0;
-    }
-}
-
 .footer {
     margin-top: 35px;
     color: #806b8b;
     font-size: 12px;
 }
 
-@media(max-width:600px) {
-    .container {
-        padding-top: 30px;
-    }
+[hidden] {
+    display: none !important;
+}
 
+@media(max-width: 600px) {
     .message {
         font-size: 14px;
-        padding: 22px 17px;
+        padding: 20px 15px;
     }
 
     .message h2 {
-        font-size: 23px;
-    }
-
-    .final {
-        font-size: 18px;
-    }
-}
-
-@media(prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
-
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+        font-size: 22px;
     }
 }
 </style>
@@ -212,7 +150,7 @@ button:hover {
         Open Your Surprise ❤️
     </button>
 
-    <div class="message" id="message">
+    <div class="message" id="message" hidden>
 
         <h2>My Dearest Anshika ❤️</h2>
 
@@ -311,75 +249,20 @@ button:hover {
 </div>
 
 <script>
-
-let started = false;
-
-function createHeart() {
-
-    // Maximum 6 hearts at a time.
-    if (document.querySelectorAll(".heart").length >= 6) {
-        return;
-    }
-
-    const heart = document.createElement("div");
-
-    heart.className = "heart";
-
-    const hearts = ["❤️", "💕", "💗", "💖"];
-
-    heart.textContent =
-        hearts[Math.floor(Math.random() * hearts.length)];
-
-    heart.style.left = Math.random() * 100 + "vw";
-
-    heart.style.fontSize =
-        (15 + Math.random() * 18) + "px";
-
-    document.body.appendChild(heart);
-
-    setTimeout(() => {
-        heart.remove();
-    }, 6000);
-}
-
 function startSurprise() {
 
-    if (started) return;
+    document.getElementById("startBtn").hidden = true;
 
-    started = true;
-
-    document.getElementById("startBtn").style.display = "none";
-
-    document.getElementById("subtitle").innerText =
+    document.getElementById("subtitle").textContent =
         "A little piece of my heart, made just for you ❤️";
 
     const message = document.getElementById("message");
 
-    message.classList.add("show");
+    message.hidden = false;
 
-    // Start light floating heart animation.
-    createHeart();
-
-    const heartTimer = setInterval(createHeart, 1200);
-
-    // Stop creating hearts if the tab is hidden.
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-            clearInterval(heartTimer);
-        }
-    });
-
-    // Bring the message into view.
-    setTimeout(() => {
-        message.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }, 300);
+    message.scrollIntoView();
 }
-
 </script>
 
 </body>
 </html>
-```
